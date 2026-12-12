@@ -80,7 +80,7 @@ def vslide(eyebrow: str, headline: str, sub: str, pill: str, shot: str = "", red
       <p style="font-size:38px;line-height:1.38;color:#4C5060">{sub}</p>
       {img}
     </div>
-    <div style="background:#1D4ED8;color:#fff;border-radius:16px;padding:26px 32px;text-align:center;font-family:'JetBrains Mono',monospace;font-size:28px;font-weight:600">ratecraft-app.vercel.app</div>
+    <div style="background:#1D4ED8;color:#fff;border-radius:16px;padding:26px 32px;text-align:center;font-family:'JetBrains Mono',monospace;font-size:28px;font-weight:600">ratecraft-app.pages.dev</div>
     </body></html>"""
 
 
@@ -137,5 +137,5 @@ render_mp4([
     (vslide("AGENCY SALES TIP", "Stop sending a single flat quote.", "One flat price forces a yes/no negotiation on cost.", "DEAL KILLER", red=True), 4.0),
     (vslide("VALUE ANCHORING", "3 clear packages lift deal size.", "Core Scope, Recommended Studio, and Priority Partner side by side.", "US LETTER PDF", shot=m_quote), 5.5),
     (vslide("30 INDUSTRY BENCHMARKS", "Web, Shopify, SEO, Design & Trades.", "Pre-loaded with US market rates and pitch emails.", "30 RATE GUIDES", shot=m_home), 5.0),
-    (vslide("START IN 30 SECONDS", "Calculate your next project free.", "ratecraft-app.vercel.app — link in bio.", "CRAFTAPP STUDIO"), 3.5),
+    (vslide("START IN 30 SECONDS", "Calculate your next project free.", "ratecraft-app.pages.dev — link in bio.", "CRAFTAPP STUDIO"), 3.5),
 ], VID_DIR / "02_three_tier_quote_pdf_9x16.mp4")

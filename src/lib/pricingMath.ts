@@ -1,3 +1,4 @@
+import { SITE_URL } from "@/config/site";
 import {
   ComplexityLevel,
   CurrencyCode,
@@ -131,7 +132,7 @@ export function generateQuoteSummary(doc: QuoteDocument, isPro: boolean): string
   ];
 
   if (!isPro) {
-    lines.push("", "Calculated with RateCraft · https://ratecraft-app.vercel.app");
+    lines.push("", `Calculated with RateCraft · ${SITE_URL}`);
   } else if (doc.brand.customFooter.trim()) {
     lines.push("", doc.brand.customFooter.trim());
   }

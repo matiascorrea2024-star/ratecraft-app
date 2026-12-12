@@ -1,6 +1,6 @@
 # Auto-Delivery Upgrade Guide — RateCraft
 
-RateCraft collects one-time passes at `https://paypal.me/craftappstudio/12USD` (30-day pass) and `https://paypal.me/craftappstudio/59USD` (365-day pass) using keys in `launch_kit/license_keys_500.txt`.
+RateCraft collects one-time passes at `PayPal IPN ($12 / 10 currencies -> matiascorrea2024@gmail.com)` (30-day pass) and `PayPal IPN ($59 / 10 currencies -> matiascorrea2024@gmail.com)` (365-day pass) using keys in `launch_kit/license_keys_500.txt`.
 
 To automate 24/7 instant key delivery with Payhip (same PayPal account):
 1. Create **RateCraft Pro 30-Day ($12)** and **RateCraft Pro 365-Day ($59)** in Payhip and upload unused keys from `launch_kit/license_keys_500.txt`.

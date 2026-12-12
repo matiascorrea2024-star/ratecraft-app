@@ -1,11 +1,11 @@
 # RateCraft Launch Copy — CraftApp Studio
 
-**Live URL:** https://ratecraft-app.vercel.app  
-**Sitemap URL:** https://ratecraft-app.vercel.app/sitemap.xml  
+**Live URL:** https://ratecraft-app.pages.dev  
+**Sitemap URL:** https://ratecraft-app.pages.dev/sitemap.xml  
 **Editorial Cover:** `launch_kit/editorial_cover_1280x720.png`  
 **Billing Links:**
-- 30-Day Pro Pass ($12 one-time): https://paypal.me/craftappstudio/12USD
-- 365-Day Pro Pass ($59 one-time): https://paypal.me/craftappstudio/59USD
+- 30-Day Pro Pass ($12 one-time): PayPal IPN ($12 / 10 currencies -> matiascorrea2024@gmail.com)
+- 365-Day Pro Pass ($59 one-time): PayPal IPN ($59 / 10 currencies -> matiascorrea2024@gmail.com)
 
 ---
 
@@ -29,4 +29,4 @@ RateCraft fixes that in 30 seconds with zero signup:
 **Title:** Show HN: RateCraft – Zero-signup freelance pricing calculator and 3-tier quote PDF studio
 
 **Text:**
-Built RateCraft (https://ratecraft-app.vercel.app) under CraftApp Studio as a companion to ScopeCraft. Enter hours, baseline rate, complexity, admin/call buffer, expenses, and margin to see your hidden hourly leakage and generate a 3-tier proposal PDF client-side (`jsPDF`) with zero account required.
+Built RateCraft (https://ratecraft-app.pages.dev) under CraftApp Studio as a companion to ScopeCraft. Enter hours, baseline rate, complexity, admin/call buffer, expenses, and margin to see your hidden hourly leakage and generate a 3-tier proposal PDF client-side (`jsPDF`) with zero account required.

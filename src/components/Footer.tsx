@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { SCOPECRAFT_URL, SITE_NAME, SITE_PARENT } from "@/config/site";
+import { HUB_URL, SCOPECRAFT_URL, SITE_NAME, SITE_PARENT } from "@/config/site";
 
 export function Footer() {
   return (
@@ -36,7 +36,7 @@ export function Footer() {
             ScopeCraft SOW Builder →
           </a>
           <a
-            href="https://craftapp-hub.vercel.app/invoice-followup"
+            href={`${HUB_URL}/invoice-followup`}
             target="_blank"
             rel="noopener noreferrer"
             className="hover:text-white"
@@ -44,7 +44,7 @@ export function Footer() {
             InvoiceFollowUp
           </a>
           <a
-            href="https://craftapp-hub.vercel.app"
+            href={HUB_URL}
             target="_blank"
             rel="noopener noreferrer"
             className="hover:text-white"

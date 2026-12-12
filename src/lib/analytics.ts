@@ -1,7 +1,5 @@
 "use client";
 
-import { track } from "@vercel/analytics";
-
 export type AnalyticsEvent =
   | "quote_pdf_exported"
   | "quote_summary_shared"
@@ -13,12 +11,8 @@ export type AnalyticsEvent =
   | "upgrade_modal_opened";
 
 export function trackEvent(
-  name: AnalyticsEvent,
-  props?: Record<string, string | number | boolean>
+  _name: AnalyticsEvent,
+  _props?: Record<string, string | number | boolean>
 ): void {
-  try {
-    track(name, props);
-  } catch {
-    // Analytics must never interrupt user flow
-  }
+  // Client-side export; no external Vercel telemetry beacon
 }

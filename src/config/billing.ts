@@ -1,5 +1,48 @@
-export type BillingProvider = "paypal_me" | "payhip" | "paypal_subscriptions";
+import { SITE_URL } from "./site";
+
+export type BillingProvider = "paypal_ipn" | "payhip" | "paypal_subscriptions";
 export type PlanId = "monthly" | "annual";
+
+export type SupportedCurrency =
+  | "USD"
+  | "EUR"
+  | "GBP"
+  | "CAD"
+  | "AUD"
+  | "MXN"
+  | "CHF"
+  | "SEK"
+  | "DKK"
+  | "PLN";
+
+export const SUPPORTED_CURRENCIES: SupportedCurrency[] = [
+  "USD",
+  "EUR",
+  "GBP",
+  "CAD",
+  "AUD",
+  "MXN",
+  "CHF",
+  "SEK",
+  "DKK",
+  "PLN",
+];
+
+export const CURRENCY_META: Record<
+  SupportedCurrency,
+  { code: SupportedCurrency; sym: string; fxRate: number; amounts: Record<number, string> }
+> = {
+  USD: { code: "USD", sym: "$", fxRate: 1, amounts: { 12: "12.00", 59: "59.00" } },
+  EUR: { code: "EUR", sym: "€", fxRate: 0.92, amounts: { 12: "11.00", 59: "55.00" } },
+  GBP: { code: "GBP", sym: "£", fxRate: 0.79, amounts: { 12: "10.00", 59: "47.00" } },
+  CAD: { code: "CAD", sym: "CA$", fxRate: 1.38, amounts: { 12: "17.00", 59: "79.00" } },
+  AUD: { code: "AUD", sym: "A$", fxRate: 1.54, amounts: { 12: "19.00", 59: "89.00" } },
+  MXN: { code: "MXN", sym: "MX$", fxRate: 18.9, amounts: { 12: "229.00", 59: "1090.00" } },
+  CHF: { code: "CHF", sym: "CHF ", fxRate: 0.88, amounts: { 12: "11.00", 59: "52.00" } },
+  SEK: { code: "SEK", sym: "SEK ", fxRate: 10.7, amounts: { 12: "129.00", 59: "629.00" } },
+  DKK: { code: "DKK", sym: "DKK ", fxRate: 6.9, amounts: { 12: "85.00", 59: "399.00" } },
+  PLN: { code: "PLN", sym: "PLN ", fxRate: 4.0, amounts: { 12: "49.00", 59: "235.00" } },
+};
 
 export interface BillingPlan {
   id: PlanId;
@@ -12,21 +55,68 @@ export interface BillingPlan {
   paypalNoteTemplate: string;
 }
 
-export const PAYPAL_ME_BASE = "https://paypal.me/craftappstudio";
+export const PAYPAL_WEB_URL = "https://www.paypal.com/cgi-bin/webscr";
+export const PAYPAL_RECEIVER_EMAIL = "matiascorrea2024@gmail.com";
+export const PAYPAL_IPN_URL =
+  "https://storedoctor.storedoctor-ai.workers.dev/api/paypal-ipn";
+export const SUPPORT_EMAIL = "matiascorrea2024@gmail.com";
+
+export function getLocalizedAmount(priceUsd: number, currency: SupportedCurrency): string {
+  const meta = CURRENCY_META[currency];
+  return meta.amounts[priceUsd] ?? (priceUsd * meta.fxRate).toFixed(2);
+}
+
+export function formatLocalizedPrice(priceUsd: number, currency: SupportedCurrency): string {
+  const meta = CURRENCY_META[currency];
+  const amt = getLocalizedAmount(priceUsd, currency);
+  const clean = amt.endsWith(".00") ? amt.slice(0, -3) : amt;
+  return `${meta.sym}${clean}`;
+}
 
 export const BILLING_PROVIDER: BillingProvider =
   (process.env.NEXT_PUBLIC_BILLING_PROVIDER as BillingProvider | undefined) ??
-  "paypal_me";
+  "paypal_ipn";
+
+export function buildPayPalCheckoutUrl(
+  plan: PlanId,
+  currency: SupportedCurrency = "USD"
+): string {
+  const priceUsd = plan === "monthly" ? 12 : 59;
+  const itemName =
+    plan === "monthly"
+      ? "RateCraft Pro (30-Day Pass)"
+      : "RateCraft Pro (365-Day Pass)";
+  const params = new URLSearchParams({
+    cmd: "_xclick",
+    business: PAYPAL_RECEIVER_EMAIL,
+    item_name: itemName,
+    amount: getLocalizedAmount(priceUsd, currency),
+    currency_code: currency,
+    no_shipping: "1",
+    custom: `ratecraft|${plan}|ratecraft-app.pages.dev`,
+    notify_url: PAYPAL_IPN_URL,
+    return: `${SITE_URL}?paid=1`,
+  });
+  return `${PAYPAL_WEB_URL}?${params.toString()}`;
+}
+
+export function buildPayoneerInvoiceUrl(planName: string, priceUsd: number): string {
+  const subject = encodeURIComponent(`${planName} - Payoneer USD ACH Invoice ($${priceUsd})`);
+  const body = encodeURIComponent(
+    `Hi RateCraft / CraftApp Studio,\n\nPlease send a Payoneer USD ACH (XX-1737) / B2B Invoice for:\nPlan: ${planName} ($${priceUsd} USD)\nPreferred Rail: Payoneer USD ACH (XX-1737) / B2B Invoice\nDelivery Email: `
+  );
+  return `mailto:${SUPPORT_EMAIL}?subject=${subject}&body=${body}`;
+}
 
 const PAYHIP_MONTHLY_URL =
-  process.env.NEXT_PUBLIC_PAYHIP_MONTHLY_URL ?? `${PAYPAL_ME_BASE}/12USD`;
+  process.env.NEXT_PUBLIC_PAYHIP_MONTHLY_URL ?? buildPayPalCheckoutUrl("monthly");
 const PAYHIP_ANNUAL_URL =
-  process.env.NEXT_PUBLIC_PAYHIP_ANNUAL_URL ?? `${PAYPAL_ME_BASE}/59USD`;
+  process.env.NEXT_PUBLIC_PAYHIP_ANNUAL_URL ?? buildPayPalCheckoutUrl("annual");
 
 const PAYPAL_SUB_MONTHLY_URL =
-  process.env.NEXT_PUBLIC_PAYPAL_SUB_MONTHLY_URL ?? `${PAYPAL_ME_BASE}/12USD`;
+  process.env.NEXT_PUBLIC_PAYPAL_SUB_MONTHLY_URL ?? buildPayPalCheckoutUrl("monthly");
 const PAYPAL_SUB_ANNUAL_URL =
-  process.env.NEXT_PUBLIC_PAYPAL_SUB_ANNUAL_URL ?? `${PAYPAL_ME_BASE}/59USD`;
+  process.env.NEXT_PUBLIC_PAYPAL_SUB_ANNUAL_URL ?? buildPayPalCheckoutUrl("annual");
 
 function resolveCheckoutUrl(plan: PlanId): string {
   if (BILLING_PROVIDER === "payhip") {
@@ -35,9 +125,7 @@ function resolveCheckoutUrl(plan: PlanId): string {
   if (BILLING_PROVIDER === "paypal_subscriptions") {
     return plan === "monthly" ? PAYPAL_SUB_MONTHLY_URL : PAYPAL_SUB_ANNUAL_URL;
   }
-  return plan === "monthly"
-    ? `${PAYPAL_ME_BASE}/12USD`
-    : `${PAYPAL_ME_BASE}/59USD`;
+  return buildPayPalCheckoutUrl(plan);
 }
 
 export const BILLING_PLANS: Record<PlanId, BillingPlan> = {
@@ -63,5 +151,3 @@ export const BILLING_PLANS: Record<PlanId, BillingPlan> = {
     paypalNoteTemplate: "RateCraft Pro 365-Day ($59) - your@email.com",
   },
 };
-
-export const SUPPORT_EMAIL = "craftappstudio@gmail.com";
