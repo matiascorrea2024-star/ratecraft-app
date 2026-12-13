@@ -12,6 +12,7 @@ import {
   RotateCcw,
   Save,
   Share2,
+  ShieldCheck,
   Sparkles,
   Trash2,
   TrendingUp,
@@ -19,6 +20,7 @@ import {
 } from "lucide-react";
 import { Header } from "@/components/Header";
 import { UpgradeModal } from "@/components/UpgradeModal";
+import { STOREDOCTOR_UNLOCK_URL, SUPPORT_EMAIL, getOrCreateBuyerNonce } from "@/config/billing";
 import { SCOPECRAFT_URL, SITE_URL } from "@/config/site";
 import {
   addUtcDays,
@@ -75,6 +77,9 @@ export function RateStudio({ initialPresetSlug }: RateStudioProps) {
   const [copiedPitch, setCopiedPitch] = useState(false);
   const [showPostExportUpgrade, setShowPostExportUpgrade] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
+  const [unlockStatus, setUnlockStatus] = useState<"idle" | "polling" | "unlocked" | "timeout">("idle");
+  const [unlockedKeyBanner, setUnlockedKeyBanner] = useState("");
+  const [copiedBannerKey, setCopiedBannerKey] = useState(false);
 
   const showToast = (msg: string) => {
     setToast(msg);
@@ -135,6 +140,76 @@ export function RateStudio({ initialPresetSlug }: RateStudioProps) {
         };
       });
     }
+
+    const localNonce = getOrCreateBuyerNonce();
+    const sp = new URLSearchParams(window.location.search);
+    const directActivate = (sp.get("activate") || "").trim();
+    if (directActivate) {
+      verifyLicenseKeyClient(directActivate).then((res) => {
+        if (res.valid) {
+          saveStoredLicense(res.normalizedKey);
+          setIsPro(true);
+          setActiveKey(res.normalizedKey);
+          setUnlockedKeyBanner(res.normalizedKey);
+          setUnlockStatus("unlocked");
+          trackEvent("pro_license_activated", { source: "cross_origin_activate" });
+        }
+      });
+      return;
+    }
+
+    const isPaid = sp.get("paid") === "1";
+    const pollNonce = (sp.get("nonce") || "").trim() || (isPaid ? localNonce : "");
+    if (!isPaid || !pollNonce) return;
+
+    let cancelled = false;
+    let attempts = 0;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    setUnlockStatus("polling");
+
+    const poll = async () => {
+      if (cancelled) return;
+      attempts += 1;
+      try {
+        const resp = await fetch(
+          `${STOREDOCTOR_UNLOCK_URL}?nonce=${encodeURIComponent(pollNonce)}&fast=1`
+        );
+        const json = (await resp.json()) as {
+          ok?: boolean;
+          unlocked?: boolean;
+          issuedKeys?: { ratecraft?: string } | null;
+        };
+        const issuedRaw = json?.issuedKeys?.ratecraft;
+        if (json?.unlocked && issuedRaw) {
+          const check = await verifyLicenseKeyClient(issuedRaw);
+          if (check.valid && !cancelled) {
+            saveStoredLicense(check.normalizedKey);
+            setIsPro(true);
+            setActiveKey(check.normalizedKey);
+            setUnlockedKeyBanner(check.normalizedKey);
+            setUnlockStatus("unlocked");
+            setUpgradeOpen(false);
+            trackEvent("pro_license_activated", { source: "paypal_ipn_auto" });
+            return;
+          }
+        }
+      } catch {
+        // Retry up to 12 times
+      }
+      if (!cancelled) {
+        if (attempts < 12) {
+          timer = setTimeout(poll, 2500);
+        } else {
+          setUnlockStatus("timeout");
+        }
+      }
+    };
+
+    void poll();
+    return () => {
+      cancelled = true;
+      if (timer) clearTimeout(timer);
+    };
   }, []);
 
   const breakdown = useMemo(
@@ -302,6 +377,61 @@ export function RateStudio({ initialPresetSlug }: RateStudioProps) {
           setUpgradeOpen(true);
         }}
       />
+
+      {unlockStatus !== "idle" && (
+        <div
+          className={`border-b px-4 sm:px-6 py-3.5 text-xs ${
+            unlockStatus === "unlocked"
+              ? "bg-cobalt-tint border-cobalt/30 text-ink"
+              : "bg-subtle border-hairline text-ink"
+          }`}
+          role="status"
+          aria-live="polite"
+        >
+          <div className="max-w-[1360px] mx-auto flex flex-wrap items-center justify-between gap-3">
+            {unlockStatus === "polling" && (
+              <p className="font-medium">
+                Verifying your PayPal payment on Cloudflare Edge — issuing your RC-PRO license key automatically...
+              </p>
+            )}
+            {unlockStatus === "unlocked" && (
+              <>
+                <div className="flex flex-wrap items-center gap-2">
+                  <ShieldCheck className="w-4 h-4 text-cobalt shrink-0" />
+                  <span className="font-semibold">RateCraft Pro Activated:</span>
+                  <code className="px-2 py-0.5 rounded bg-paper border border-cobalt/30 font-mono font-bold text-ink">
+                    {unlockedKeyBanner}
+                  </code>
+                  <span className="text-ink-secondary">
+                    (Saved to this browser — copy key for your records)
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onClick={async () => {
+                    try {
+                      await navigator.clipboard.writeText(unlockedKeyBanner);
+                      setCopiedBannerKey(true);
+                      setTimeout(() => setCopiedBannerKey(false), 2000);
+                    } catch {
+                      // Ignore
+                    }
+                  }}
+                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded bg-cobalt text-white font-medium"
+                >
+                  <Copy className="w-3.5 h-3.5" />
+                  <span>{copiedBannerKey ? "Copied!" : "Copy Key"}</span>
+                </button>
+              </>
+            )}
+            {unlockStatus === "timeout" && (
+              <p className="font-medium">
+                PayPal IPN confirmation is still settling. Refresh in 15 seconds or email {SUPPORT_EMAIL} with your transaction ID.
+              </p>
+            )}
+          </div>
+        </div>
+      )}
 
       <main className="flex-1">
         {/* Executive Obsidian Hero Band */}

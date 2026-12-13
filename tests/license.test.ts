@@ -35,6 +35,11 @@ describe("RateCraft License Engine & PayPal IPN Config", () => {
     expect(gbpAnnual.searchParams.get("currency_code")).toBe("GBP");
     expect(gbpAnnual.searchParams.get("amount")).toBe("47.00");
 
+    const withNonce = new URL(buildPayPalCheckoutUrl("annual", "USD", "rc_buyer777", "/pricing"));
+    expect(withNonce.searchParams.get("custom")).toBe("ratecraft|annual|rc_buyer777");
+    expect(withNonce.searchParams.get("return")).toBe("https://ratecraft-app.pages.dev/pricing?paid=1&nonce=rc_buyer777");
+    expect(withNonce.searchParams.get("rm")).toBe("1");
+
     const payoneerHref = buildPayoneerInvoiceUrl("RateCraft Pro (365-Day Pass)", 59);
     expect(payoneerHref.startsWith("mailto:matiascorrea2024@gmail.com?")).toBe(true);
     expect(decodeURIComponent(payoneerHref)).toContain("Payoneer USD ACH (XX-1737)");
