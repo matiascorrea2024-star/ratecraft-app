@@ -20,7 +20,13 @@ import {
 import { Header } from "@/components/Header";
 import { UpgradeModal } from "@/components/UpgradeModal";
 import { SCOPECRAFT_URL, SITE_URL } from "@/config/site";
-import { buildQuoteFromPreset, getPresetBySlug, RATE_PRESETS } from "@/data/presets";
+import {
+  addUtcDays,
+  buildQuoteFromPreset,
+  getLocalTodayIso,
+  getPresetBySlug,
+  RATE_PRESETS,
+} from "@/data/presets";
 import { trackEvent } from "@/lib/analytics";
 import {
   clearStoredLicense,
@@ -98,16 +104,36 @@ export function RateStudio({ initialPresetSlug }: RateStudioProps) {
       // Ignore
     }
 
+    let loadedUrlPreset = false;
     if (typeof window !== "undefined") {
       const params = new URLSearchParams(window.location.search);
       const slug = params.get("preset");
       if (slug) {
         const p = getPresetBySlug(slug);
         if (p) {
-          setDoc((prev) => buildQuoteFromPreset(p, prev.brand));
+          loadedUrlPreset = true;
+          setDoc((prev) =>
+            buildQuoteFromPreset(p, prev.brand, {
+              referenceDateIso: getLocalTodayIso(),
+              idSuffix: String(Date.now()),
+            })
+          );
           trackEvent("preset_loaded", { slug: p.slug, source: "url" });
         }
       }
+    }
+
+    if (!loadedUrlPreset) {
+      const todayIso = getLocalTodayIso();
+      setDoc((prev) => {
+        if (!prev.id.startsWith("qt-") || !prev.id.includes(prev.presetSlug)) return prev;
+        return {
+          ...prev,
+          id: `qt-${Date.now()}`,
+          issueDate: addUtcDays(todayIso, 0),
+          validUntil: addUtcDays(todayIso, 14),
+        };
+      });
     }
   }, []);
 
@@ -124,7 +150,12 @@ export function RateStudio({ initialPresetSlug }: RateStudioProps) {
   const handleLoadPreset = (slug: string) => {
     const p = getPresetBySlug(slug);
     if (!p) return;
-    setDoc((prev) => buildQuoteFromPreset(p, prev.brand));
+    setDoc((prev) =>
+      buildQuoteFromPreset(p, prev.brand, {
+        referenceDateIso: getLocalTodayIso(),
+        idSuffix: String(Date.now()),
+      })
+    );
     trackEvent("preset_loaded", { slug: p.slug, isProPreset: p.isProPreset });
     showToast(`Loaded ${p.shortName}`);
   };
@@ -1059,7 +1090,12 @@ export function RateStudio({ initialPresetSlug }: RateStudioProps) {
                     type="button"
                     onClick={() => {
                       const p = getPresetBySlug(doc.presetSlug) ?? RATE_PRESETS[0];
-                      setDoc((prev) => buildQuoteFromPreset(p, prev.brand));
+                      setDoc((prev) =>
+                        buildQuoteFromPreset(p, prev.brand, {
+                          referenceDateIso: getLocalTodayIso(),
+                          idSuffix: String(Date.now()),
+                        })
+                      );
                       showToast("Reset to preset defaults.");
                     }}
                     className="min-h-[44px] px-2.5 rounded-md text-xs font-medium text-ink-muted hover:text-ink inline-flex items-center gap-1.5"
