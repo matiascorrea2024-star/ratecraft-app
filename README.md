@@ -11,3 +11,5 @@ Built by **CraftApp Studio**, RateCraft helps freelancers, consultants, and bout
 - **Ready-to-Send Pitch Email & Viral Share Summary:** One-click client pitch email anchoring the Recommended tier plus shareable quote summary.
 - **30 Industry Pricing Playbooks (`/rates/[slug]`):** Static SSG guides with US market ranges, underpricing traps, pre-built package tiers, JSON-LD Schema, XML Sitemap, and OpenGraph cards.
 - **Connected to ScopeCraft:** One-click handoff (`Generate SOW in ScopeCraft`) passes the chosen project type straight into [ScopeCraft](https://scopecraft-sow-64z.pages.dev) to lock down exclusions and deposit milestones.
+- **Shopify GMC / GEO / EU EAA Turnkey Sprint ($0 Upfront):** [StoreDoctor Sprint](https://storedoctor.storedoctor-ai.workers.dev/sprint?utm_source=github&utm_medium=readme&utm_campaign=m3_ecosystem)
+- **Payoneer Excel Systems & Kits:** [Contra Profile](https://contra.com/matias_correa_rnw0nibm?utm_source=github&utm_medium=readme&utm_campaign=m3_ecosystem) · [Bookkeeping & Tax Prep ($19)](https://lumagoods.store/products/freelancer-bookkeeping-tax-prep-system-2027?utm_source=github&utm_medium=readme&utm_campaign=m3_ecosystem)
