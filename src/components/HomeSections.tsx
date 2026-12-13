@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -8,16 +9,25 @@ import {
   Check,
   Layers,
   Lock,
+  Mail,
   ShieldCheck,
   Sparkles,
 } from "lucide-react";
-import { BILLING_PLANS } from "@/config/billing";
+import {
+  BILLING_PLANS,
+  SUPPORTED_CURRENCIES,
+  type SupportedCurrency,
+  buildPayPalCheckoutUrl,
+  buildPayoneerInvoiceUrl,
+  formatLocalizedPrice,
+} from "@/config/billing";
 import { SCOPECRAFT_URL } from "@/config/site";
 import { RATE_PRESETS } from "@/data/presets";
 import { trackEvent } from "@/lib/analytics";
 
 export function HomeSections() {
   const featured = RATE_PRESETS.slice(0, 6);
+  const [currency, setCurrency] = useState<SupportedCurrency>("USD");
 
   return (
     <>
@@ -208,6 +218,33 @@ export function HomeSections() {
             <h2 className="font-display text-3xl sm:text-4xl font-bold text-ink tracking-[-0.03em] mt-1.5">
               One professional proposal makes your next client conversation easier.
             </h2>
+            <div
+              className="mt-5 flex flex-wrap items-center gap-1.5"
+              role="group"
+              aria-label="Checkout currency selector"
+            >
+              <span className="text-xs font-mono uppercase tracking-wider text-ink-muted mr-1">
+                Currency:
+              </span>
+              {SUPPORTED_CURRENCIES.map((cur) => {
+                const active = currency === cur;
+                return (
+                  <button
+                    key={cur}
+                    type="button"
+                    onClick={() => setCurrency(cur)}
+                    aria-pressed={active}
+                    className={`px-3 py-1 rounded-full text-xs font-mono font-medium border transition-colors ${
+                      active
+                        ? "bg-cobalt text-white border-cobalt"
+                        : "bg-paper text-ink-secondary border-hairline hover:border-ink"
+                    }`}
+                  >
+                    {cur}
+                  </button>
+                );
+              })}
+            </div>
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -249,10 +286,10 @@ export function HomeSections() {
                 </p>
                 <div className="mt-3 flex items-baseline gap-1">
                   <span className="font-mono text-4xl font-bold text-ink tabular-nums">
-                    ${BILLING_PLANS.monthly.priceUsd}
+                    {formatLocalizedPrice(BILLING_PLANS.monthly.priceUsd, currency)}
                   </span>
                   <span className="text-sm text-ink-muted tabular-nums">
-                    USD {BILLING_PLANS.monthly.intervalLabel}
+                    {currency} {BILLING_PLANS.monthly.intervalLabel}
                   </span>
                 </div>
                 <p className="text-xs text-ink-secondary mt-2">
@@ -272,18 +309,38 @@ export function HomeSections() {
                   ))}
                 </ul>
               </div>
-              <a
-                href={BILLING_PLANS.monthly.checkoutUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={() =>
-                  trackEvent("paypal_checkout_clicked", { plan: "monthly", priceUsd: 12 })
-                }
-                className="mt-6 w-full min-h-[46px] rounded-xl bg-ink hover:bg-slate-800 text-sm font-semibold text-white inline-flex items-center justify-center gap-1.5 transition-colors"
-              >
-                <span>Get 30-Day Pass ($12)</span>
-                <ArrowUpRight className="w-4 h-4" />
-              </a>
+              <div className="mt-6 space-y-2">
+                <a
+                  href={buildPayPalCheckoutUrl("monthly", currency)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() =>
+                    trackEvent("paypal_checkout_clicked", {
+                      plan: "monthly",
+                      priceUsd: 12,
+                      currency,
+                    })
+                  }
+                  className="w-full min-h-[46px] rounded-xl bg-ink hover:bg-slate-800 text-sm font-semibold text-white inline-flex items-center justify-center gap-1.5 transition-colors"
+                >
+                  <span>
+                    Get 30-Day Pass ({formatLocalizedPrice(BILLING_PLANS.monthly.priceUsd, currency)}{" "}
+                    {currency})
+                  </span>
+                  <ArrowUpRight className="w-4 h-4" />
+                </a>
+                <a
+                  href={buildPayoneerInvoiceUrl(
+                    BILLING_PLANS.monthly.name,
+                    BILLING_PLANS.monthly.priceUsd,
+                    currency
+                  )}
+                  className="w-full min-h-[40px] rounded-xl border border-hairline bg-canvas hover:border-ink text-xs font-medium text-ink-secondary hover:text-ink inline-flex items-center justify-center gap-1.5 transition-colors"
+                >
+                  <Mail className="w-3.5 h-3.5" />
+                  <span>Payoneer USD ACH (XX-1737) / B2B Invoice</span>
+                </a>
+              </div>
             </div>
 
             <div className="relative rounded-2xl p-6 sm:p-7 bg-[#0B111E] text-white border border-blue-500/45 shadow-[0_24px_70px_-24px_rgba(59,130,246,0.35)] flex flex-col justify-between overflow-hidden">
@@ -299,10 +356,10 @@ export function HomeSections() {
                 </div>
                 <div className="mt-3 flex items-baseline gap-1.5">
                   <span className="font-mono text-4xl sm:text-5xl font-bold text-white tabular-nums">
-                    ${BILLING_PLANS.annual.priceUsd}
+                    {formatLocalizedPrice(BILLING_PLANS.annual.priceUsd, currency)}
                   </span>
                   <span className="text-sm text-slate-400 tabular-nums">
-                    USD {BILLING_PLANS.annual.intervalLabel}
+                    {currency} {BILLING_PLANS.annual.intervalLabel}
                   </span>
                 </div>
                 <p className="text-xs text-slate-300 mt-2">
@@ -322,18 +379,38 @@ export function HomeSections() {
                   ))}
                 </ul>
               </div>
-              <a
-                href={BILLING_PLANS.annual.checkoutUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={() =>
-                  trackEvent("paypal_checkout_clicked", { plan: "annual", priceUsd: 59 })
-                }
-                className="mt-6 w-full min-h-[46px] rounded-xl bg-blue-500 hover:bg-blue-400 text-sm font-semibold text-white inline-flex items-center justify-center gap-1.5 transition-colors"
-              >
-                <span>Get 365-Day Pass ($59)</span>
-                <ArrowUpRight className="w-4 h-4" />
-              </a>
+              <div className="mt-6 space-y-2">
+                <a
+                  href={buildPayPalCheckoutUrl("annual", currency)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() =>
+                    trackEvent("paypal_checkout_clicked", {
+                      plan: "annual",
+                      priceUsd: 59,
+                      currency,
+                    })
+                  }
+                  className="w-full min-h-[46px] rounded-xl bg-blue-500 hover:bg-blue-400 text-sm font-semibold text-white inline-flex items-center justify-center gap-1.5 transition-colors"
+                >
+                  <span>
+                    Get 365-Day Pass ({formatLocalizedPrice(BILLING_PLANS.annual.priceUsd, currency)}{" "}
+                    {currency})
+                  </span>
+                  <ArrowUpRight className="w-4 h-4" />
+                </a>
+                <a
+                  href={buildPayoneerInvoiceUrl(
+                    BILLING_PLANS.annual.name,
+                    BILLING_PLANS.annual.priceUsd,
+                    currency
+                  )}
+                  className="w-full min-h-[40px] rounded-xl border border-white/15 bg-white/10 hover:bg-white/15 text-xs font-medium text-white inline-flex items-center justify-center gap-1.5 transition-colors"
+                >
+                  <Mail className="w-3.5 h-3.5" />
+                  <span>Payoneer USD ACH (XX-1737) / B2B Invoice</span>
+                </a>
+              </div>
             </div>
           </div>
         </div>
